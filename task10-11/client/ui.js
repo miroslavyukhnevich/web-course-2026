@@ -1,5 +1,11 @@
 const messageEl = document.getElementById('message');
 
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 export function showMessage(text, isError = true) {
   messageEl.textContent = text;
   messageEl.className = 'message ' + (isError ? 'error' : 'success');
@@ -9,10 +15,21 @@ export function showMessage(text, isError = true) {
 
 export function renderCategories(categories, type) {
   const select = document.getElementById('category');
-  const filtered = categories.filter((c) => c.type === type);
-  select.innerHTML = filtered
-    .map((c) => `<option value="${c.id}">${c.name}</option>`)
+  select.innerHTML = categories
+    .filter((c) => c.type === type)
+    .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
     .join('');
+}
+
+export function renderFilterCategories(categories) {
+  const select = document.getElementById('filter-category');
+  const current = select.value;
+  select.innerHTML =
+    '<option value="">Все категории</option>' +
+    categories
+      .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+      .join('');
+  select.value = current;
 }
 
 export function renderSummary(transactions) {
@@ -31,26 +48,34 @@ export function renderSummary(transactions) {
 export function renderTransactions(transactions) {
   const list = document.getElementById('transactions');
   if (transactions.length === 0) {
-    list.innerHTML = '<li class="empty">Операций пока нет</li>';
+    list.innerHTML = '<li class="empty">Операций не найдено</li>';
     return;
   }
 
   list.innerHTML = transactions
     .map((t) => `
       <li class="transaction ${t.type}">
-        <div>
-          <strong>${t.category_name}</strong>
+        <div class="info">
+          <strong>${escapeHtml(t.category_name)}</strong>
           <span class="comment">${escapeHtml(t.comment || '')}</span>
           <small>${t.date}</small>
         </div>
-        <span class="amount">${t.type === 'income' ? '+' : '−'}${t.amount.toFixed(2)}</span>
+        <div class="right">
+          <span class="amount">${t.type === 'income' ? '+' : '−'}${t.amount.toFixed(2)}</span>
+          <div class="actions">
+            <button class="small secondary" data-action="edit" data-id="${t.id}">Изменить</button>
+            <button class="small danger" data-action="delete" data-id="${t.id}">Удалить</button>
+          </div>
+        </div>
       </li>
     `)
     .join('');
 }
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+// Переключает форму между режимами «добавление» и «редактирование»
+export function setEditMode(isEditing) {
+  document.getElementById('form-title').textContent =
+    isEditing ? 'Редактирование операции' : 'Новая операция';
+  document.getElementById('submit-btn').textContent = isEditing ? 'Сохранить' : 'Добавить';
+  document.getElementById('cancel-btn').hidden = !isEditing;
 }

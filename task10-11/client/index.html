@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <link rel="icon" href="data:,">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zen-Money</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
     </section>
 
     <section class="panel">
-      <h2>Новая операция</h2>
+      <h2 id="form-title">Новая операция</h2>
       <form id="transaction-form" novalidate>
         <input type="number" id="amount" placeholder="Сумма" step="0.01">
         <select id="type">
@@ -30,7 +30,23 @@
         <select id="category"></select>
         <input type="date" id="date">
         <input type="text" id="comment" placeholder="Комментарий">
-        <button type="submit">Добавить</button>
+        <button type="submit" id="submit-btn">Добавить</button>
+        <button type="button" id="cancel-btn" class="secondary" hidden>Отмена</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Фильтры</h2>
+      <form id="filters-form" class="filters">
+        <select id="filter-type">
+          <option value="">Все типы</option>
+          <option value="income">Доходы</option>
+          <option value="expense">Расходы</option>
+        </select>
+        <select id="filter-category"></select>
+        <label>с <input type="date" id="filter-from"></label>
+        <label>по <input type="date" id="filter-to"></label>
+        <button type="button" id="filter-reset" class="secondary">Сбросить</button>
       </form>
     </section>
 
