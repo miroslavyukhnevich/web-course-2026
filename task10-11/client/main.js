@@ -1,13 +1,61 @@
 import * as api from './api.js';
 import * as ui from './ui.js';
 
+const FILTERS_KEY = 'zenmoney:filters';
+const THEME_KEY = 'zenmoney:theme';
+
 let categories = [];
 let transactions = [];
 let editingId = null;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-// Читает значения фильтров, они уходят на сервер как параметры GET-запроса
+// ---------- localStorage: только настройки интерфейса ----------
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // хранилище недоступно, не критично
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('theme-btn').textContent =
+    theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  writeStorage(THEME_KEY, theme);
+}
+
+function saveFilters() {
+  writeStorage(FILTERS_KEY, JSON.stringify(getFilters()));
+}
+
+function restoreFilters() {
+  const raw = readStorage(FILTERS_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    document.getElementById('filter-type').value = saved.type || '';
+    document.getElementById('filter-category').value = saved.category_id || '';
+    document.getElementById('filter-from').value = saved.from || '';
+    document.getElementById('filter-to').value = saved.to || '';
+  } catch {
+    // битые данные в хранилище игнорируем
+  }
+}
+
+// ---------- загрузка данных ----------
+
+// Значения фильтров уходят на сервер как параметры GET-запроса
 function getFilters() {
   return {
     type: document.getElementById('filter-type').value,
@@ -19,6 +67,7 @@ function getFilters() {
 
 async function loadTransactions() {
   try {
+    saveFilters();
     transactions = await api.getTransactions(getFilters());
     ui.renderTransactions(transactions);
     ui.renderSummary(transactions);
@@ -26,6 +75,8 @@ async function loadTransactions() {
     ui.showMessage(err.message);
   }
 }
+
+// ---------- форма операции ----------
 
 function resetForm() {
   document.getElementById('transaction-form').reset();
@@ -62,11 +113,16 @@ async function removeTransaction(id) {
   }
 }
 
+// ---------- старт ----------
+
 async function init() {
+  applyTheme(readStorage(THEME_KEY) === 'dark' ? 'dark' : 'light');
+
   try {
     categories = await api.getCategories();
     ui.renderCategories(categories, document.getElementById('type').value);
     ui.renderFilterCategories(categories);
+    restoreFilters();
   } catch (err) {
     ui.showMessage(err.message);
   }
@@ -74,12 +130,19 @@ async function init() {
   await loadTransactions();
 }
 
+// ---------- обработчики ----------
+
+document.getElementById('theme-btn').addEventListener('click', () => {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  applyTheme(isDark ? 'light' : 'dark');
+});
+
 // Смена типа в форме: показываем только подходящие категории
 document.getElementById('type').addEventListener('change', (e) => {
   ui.renderCategories(categories, e.target.value);
 });
 
-// Добавление и редактирование
+// Добавление и редактирование операции
 document.getElementById('transaction-form').addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -116,6 +179,36 @@ document.getElementById('transaction-form').addEventListener('submit', async (e)
 });
 
 document.getElementById('cancel-btn').addEventListener('click', resetForm);
+
+// Создание своей категории
+document.getElementById('category-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const nameInput = document.getElementById('new-category-name');
+  const name = nameInput.value.trim();
+  const type = document.getElementById('new-category-type').value;
+
+  if (!name) {
+    return ui.showMessage('Введите название категории');
+  }
+
+  try {
+    await api.createCategory({ name, type });
+    categories = await api.getCategories();
+
+    // Обновляем списки, сохраняя то, что уже выбрано в форме
+    const categorySelect = document.getElementById('category');
+    const selected = categorySelect.value;
+    ui.renderCategories(categories, document.getElementById('type').value);
+    categorySelect.value = selected;
+    ui.renderFilterCategories(categories);
+
+    nameInput.value = '';
+    ui.showMessage('Категория создана', false);
+  } catch (err) {
+    ui.showMessage(err.message);
+  }
+});
 
 // Кнопки «Изменить» и «Удалить» в списке (делегирование событий)
 document.getElementById('transactions').addEventListener('click', (e) => {

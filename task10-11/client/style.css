@@ -1,27 +1,87 @@
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --text: #222222;
+  --muted: #777777;
+  --border: #dddddd;
+  --income: #2e7d32;
+  --expense: #c62828;
+}
+
+:root[data-theme="dark"] {
+  --bg: #15191d;
+  --panel: #20262c;
+  --text: #e8eaed;
+  --muted: #9aa3ab;
+  --border: #38414a;
+  --income: #66bb6a;
+  --expense: #ef5350;
+}
+
 * { box-sizing: border-box; }
-body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; color: #222; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
 .container { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
-.panel { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
 form { display: flex; flex-wrap: wrap; gap: 8px; }
-input, select, button { padding: 8px 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 8px; }
-button { background: #2e7d32; color: #fff; border: none; cursor: pointer; }
-.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.card { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; }
-.card strong { font-size: 22px; }
-.income strong, .transaction.income .amount { color: #2e7d32; }
-.expense strong, .transaction.expense .amount { color: #c62828; }
-.transactions { list-style: none; padding: 0; margin: 0; }
-.transaction { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
-.transaction small, .comment { display: block; color: #777; }
-.message { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
-.message.error { background: #fdecea; color: #b71c1c; }
-.message.success { background: #e8f5e9; color: #1b5e20; }
-.empty { color: #777; padding: 8px 0; }
-button.secondary { background: #e0e0e0; color: #222; }
-button.danger { background: #c62828; }
+
+input, select, button {
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+button { background: var(--income); color: #fff; border: none; cursor: pointer; }
+button.secondary { background: var(--border); color: var(--text); }
+button.danger { background: var(--expense); color: #fff; }
 button.small { padding: 4px 8px; font-size: 12px; }
-.filters { align-items: center; }
-.filters label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.card {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.card strong { font-size: 22px; }
+.income strong, .transaction.income .amount { color: var(--income); }
+.expense strong, .transaction.expense .amount { color: var(--expense); }
+
+.transactions { list-style: none; padding: 0; margin: 0; }
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.transaction small, .comment { display: block; color: var(--muted); }
+
 .right { text-align: right; }
 .amount { font-weight: 600; display: block; margin-bottom: 6px; }
 .actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+.filters { align-items: center; }
+.filters label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+
+.message { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+.message.error { background: #fdecea; color: #b71c1c; }
+.message.success { background: #e8f5e9; color: #1b5e20; }
+.empty { color: var(--muted); padding: 8px 0; }

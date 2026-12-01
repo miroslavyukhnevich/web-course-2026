@@ -9,7 +9,10 @@
 </head>
 <body>
   <main class="container">
-    <h1>Zen-Money</h1>
+    <header class="top">
+      <h1>Zen-Money</h1>
+      <button type="button" id="theme-btn" class="secondary">Тёмная тема</button>
+    </header>
 
     <div id="message" class="message" hidden></div>
 
@@ -32,6 +35,18 @@
         <input type="text" id="comment" placeholder="Комментарий">
         <button type="submit" id="submit-btn">Добавить</button>
         <button type="button" id="cancel-btn" class="secondary" hidden>Отмена</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Новая категория</h2>
+      <form id="category-form" novalidate>
+        <input type="text" id="new-category-name" placeholder="Название категории">
+        <select id="new-category-type">
+          <option value="expense">Расход</option>
+          <option value="income">Доход</option>
+        </select>
+        <button type="submit">Создать</button>
       </form>
     </section>
 
