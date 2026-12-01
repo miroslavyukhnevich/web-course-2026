@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; color: #222; }
+.container { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+.panel { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+form { display: flex; flex-wrap: wrap; gap: 8px; }
+input, select, button { padding: 8px 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 8px; }
+button { background: #2e7d32; color: #fff; border: none; cursor: pointer; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.card { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; }
+.card strong { font-size: 22px; }
+.income strong, .transaction.income .amount { color: #2e7d32; }
+.expense strong, .transaction.expense .amount { color: #c62828; }
+.transactions { list-style: none; padding: 0; margin: 0; }
+.transaction { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+.transaction small, .comment { display: block; color: #777; }
+.message { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+.message.error { background: #fdecea; color: #b71c1c; }
+.message.success { background: #e8f5e9; color: #1b5e20; }
+.empty { color: #777; padding: 8px 0; }

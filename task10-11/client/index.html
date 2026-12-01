@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zen-Money</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Zen-Money</h1>
+
+    <div id="message" class="message" hidden></div>
+
+    <section class="summary">
+      <div class="card income">Доходы <strong id="sum-income">0</strong></div>
+      <div class="card expense">Расходы <strong id="sum-expense">0</strong></div>
+      <div class="card balance">Баланс <strong id="sum-balance">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Новая операция</h2>
+      <form id="transaction-form" novalidate>
+        <input type="number" id="amount" placeholder="Сумма" step="0.01">
+        <select id="type">
+          <option value="expense">Расход</option>
+          <option value="income">Доход</option>
+        </select>
+        <select id="category"></select>
+        <input type="date" id="date">
+        <input type="text" id="comment" placeholder="Комментарий">
+        <button type="submit">Добавить</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Операции</h2>
+      <ul id="transactions" class="transactions"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
