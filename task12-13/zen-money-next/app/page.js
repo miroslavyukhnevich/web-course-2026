@@ -1,69 +1,91 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { getTransactions, getCategories, deleteTransaction } from "@/lib/api";
 
-export default function Home() {
+const EMPTY_FILTERS = { type: "", category_id: "", from: "", to: "" };
+
+export default function HomePage() {
+  const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getCategories().then(setCategories).catch((e) => setError(e.message));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
+    getTransactions(params)
+      .then((data) => { if (!cancelled) { setItems(data); setError(""); } })
+      .catch((e) => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
+  }, [filters, reloadKey]);
+
+  const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value });
+
+  async function handleDelete(id) {
+    if (!confirm("Удалить операцию?")) return;
+    try {
+      await deleteTransaction(id);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  const income = items.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const expense = items.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <h1>Операции</h1>
+      {error && <p className="error">{error}</p>}
+
+      <div className="summary">
+        <div>Доход: <b className="income">{income}</b></div>
+        <div>Расход: <b className="expense">{expense}</b></div>
+        <div>Баланс: <b>{income - expense}</b></div>
+      </div>
+
+      <div className="filters">
+        <select value={filters.type} onChange={setFilter("type")}>
+          <option value="">Все типы</option>
+          <option value="income">Доход</option>
+          <option value="expense">Расход</option>
+        </select>
+        <select value={filters.category_id} onChange={setFilter("category_id")}>
+          <option value="">Все категории</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+        <input type="date" value={filters.from} onChange={setFilter("from")} />
+        <input type="date" value={filters.to} onChange={setFilter("to")} />
+        <button onClick={() => setFilters(EMPTY_FILTERS)}>Сбросить</button>
+      </div>
+
+      {items.length === 0 ? (
+        <p>Операций нет.</p>
+      ) : (
+        <ul className="list">
+          {items.map((t) => (
+            <li key={t.id}>
+              <Link href={`/transaction/${t.id}`}>
+                <span>{t.date}</span>
+                <span>{t.category_name ?? "без категории"}</span>
+                <span className={t.type}>
+                  {t.type === "income" ? "+" : "−"}{t.amount}
+                </span>
+              </Link>
+              <button onClick={() => handleDelete(t.id)}>Удалить</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
